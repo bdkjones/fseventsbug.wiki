@@ -13,6 +13,21 @@ However, in May 2015, we discovered that the root cause of the problem is NOT FS
 
 FSEvents is case-sensitive. If you tell it to watch the path `/Users/Folder`, but change a file in the path `/Users/folder`, you will NOT receive a notification about that file-change event because, to FSEvents, these are two separate paths. 
 
-Behind the scenes, the OS X kernel writes file-events to the special output stream at `/Dev/fsevents`. The FSEvents daemon (fseventsd) is responsible for reading this stream of events and notifying listeners about events they care about. 
+Behind the scenes, the OS X kernel writes file-events to the special output stream at `/Dev/fsevents`. The FSEvents daemon (fseventsd) is responsible for reading this stream of events and notifying listeners about events they care about. The breakdown in FSEvents happens because the kernel writes a path with different capitalization than the FSEvents framework uses.
 
-The breakdown in FSEvents happens because the kernel writes a path with different capitalization than the FSEvents framework uses.  
+
+## The Failure Process
+
+Suppose a folder exists on disk at the path: `/Users/Folder`. When you create an FSEvents stream and pass this path, the FSEvents framework calls a system function named `realpath()` to "canonicalize" the path. This function resolves symlinks, relative path components, etc. 
+
+However: `realpath()` also walks through each path component and calls a lower-level function named `getattrlist` to obtain the actual name of the folder. This function, in turn, calls `vnop_getattrlist` into the non-open-source HFS+ driver. **This is the root of the problem**
+
+For some folders, this call returns the wrong capitalization. For example, if you run `realpath()` on `/Users/Folder` it might return `/users/Folder`. 
+
+Everything else on OS X, including the kernel's output to `/dev/fsevents`, Apple's higher-level path APIs such as NSURL's `-initWithFilePath` and NSFileManager's path APIs all return a path with the same capitalization. Only the path returned by the `realpath()` function has a different capitalization.
+
+So, the bottom line is that the kernel ends up writing events to `/dev/fsevents` using the path `/Users/folder` and FSEvents (because it "cleans" the path using the `realpath()` function) is listening to the path `/users/folder`. So FSEvents will never send any events for this path. 
+
+Here is the process, illustrated:
+
+![](http://incident57.com/fseventsbug/fsbug1.png)
