@@ -58,6 +58,23 @@ After explaining this situation to a Developer Technical Support Engineer named 
 
 ![](http://incident57.com/fseventsbug/fsbug2.png)
 
+***
+
+## Tools To Diagnose & Debug This Problem
+
+#### FSLogger
+This command-line tool simply logs the exact output from the kernel to `/dev/fsevents`. It was originally written by Amit Singh. I have made a few edits required to build the project on OS 10.10. The source code is available here: http://incident57.com/fseventsbug/fslogger.zip Simply build the project with Xcode, then run the resulting command line tool as sudo (required for access to `/dev/fsevents`) This will allow you to see the paths that the kernel is writing for each event.
+
+#### Locating Broken Folders
+@andreyvit has a tool that can scan for broken folders, available here: https://github.com/andreyvit/find-fsevents-bugs Download the source, run `make` and then run the resulting command line tool like this:
+
+    find-fsevents-bugs /Users/bdkjones
+
+Replace "bdkjones" with the name of your home folder. 
+
+**IMPORTANT:** You MUST pass a correctly-capitialized path to this tool, or it will report many false positives. Use the capitalization you see in the Finder. The tool works by comparing the output of `realpath()` with the path returned by resolving an FSRef alias. When a folder name has different capitalization in each case, it is broken. 
+
+Note: broken folders are rare and we do not currently know what causes them. Dropbox appears to exacerbate the issue, as does any folder that is frequently written to via network syncing (such as the iCloud folder in the illustrated example above).  
 
 
 ***
@@ -68,5 +85,4 @@ After explaining this situation to a Developer Technical Support Engineer named 
 This workaround takes Apple's current implementation of `realpath()`, but skips the part where it consults the low-level filesystem drivers to verify each path component name. It then uses Facebook's Fishhook project (https://github.com/facebook/fishhook) to force FSEvents to use our modified version of `realpath()` instead of the one that ships as part of OS X.
 
 This will fix the problem until Apple updates OS X.
-
 
