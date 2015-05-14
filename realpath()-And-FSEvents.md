@@ -48,7 +48,7 @@ It differs massively from the old BSD `realpath()` function, which is here: http
 
 Notice that the BSD version does not call down into the filesystem drivers to verify the name of each path component. It simply resolves `.`, `..`, and symlinks. 
 
-So, using @rentzsh's "mach_override" library (https://github.com/rentzsch/mach_override), we FORCED the FSEvents framework to use the old BSD version of the `realpath()` function rather than Apple's current implementation. **This solved the problem**, proving that it is indeed a failure in `realpath()` that causes this.
+So, using @rentzsch's "mach_override" library (https://github.com/rentzsch/mach_override), we FORCED the FSEvents framework to use the old BSD version of the `realpath()` function rather than Apple's current implementation. **This solved the problem**, proving that it is indeed a failure in `realpath()` that causes this.
 
 ***
 
@@ -93,4 +93,4 @@ This will fix the problem until Apple updates OS X.
 
 Diagnosing this issue has been a 5-year process. You can see all of the original people involved in this thread: https://github.com/thibaudgg/rb-fsevent/issues/10
 
-@andreyvit deserves special credit for writing a workaround. @rentzsch and Facebook's function-swapping libraries proved invaluable in confirming the problem. And Kevin Elliott, a DTS Engineer at Apple deserves an enormous Thank You for sticking with me through a dozen plus emails and finally believing us that something was broken in OS X!
+@andreyvit deserves special credit for writing a workaround. @rentzsch's and Facebook's function-swapping libraries proved invaluable in confirming the problem. And Kevin Elliott, a DTS Engineer at Apple deserves an enormous Thank You for sticking with me through a dozen plus emails and finally believing us that something was broken in OS X!
