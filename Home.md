@@ -28,6 +28,9 @@ Everything else on OS X, including the kernel's output to `/dev/fsevents`, Apple
 
 So, the bottom line is that the kernel ends up writing events to `/dev/fsevents` using the path `/Users/folder` and FSEvents (because it "cleans" the path using the `realpath()` function) is listening to the path `/users/folder`. So FSEvents will never send any events for this path. 
 
-Here is the process, illustrated:
+
+## The Failure, Illustrated
+
+This is an **actual** example. Here, the "broken" folder is `com.apple.CloudDocs`, deep inside my ~/Library folder. The kernel and all of the higher-level path APIs return a capitalized `CloudDocs`. The `realpath()` function, however, returns a lowercase `clouddocs`:
 
 ![](http://incident57.com/fseventsbug/fsbug1.png)
