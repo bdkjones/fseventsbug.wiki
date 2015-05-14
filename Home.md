@@ -34,3 +34,23 @@ So, the bottom line is that the kernel ends up writing events to `/dev/fsevents`
 This is an **actual** example. Here, the "broken" folder is `com.apple.CloudDocs`, deep inside my ~/Library folder. The kernel and all of the higher-level path APIs return a capitalized `CloudDocs`. The `realpath()` function, however, returns a lowercase `clouddocs`:
 
 ![](http://incident57.com/fseventsbug/fsbug1.png)
+
+
+## Verification
+
+To verify the problem, we looked at Apple's current implementation of the `realpath()` function here: http://www.opensource.apple.com/source/Libc/Libc-1044.1.2/stdlib/FreeBSD/realpath.c
+
+It differs massively from the old BSD `realpath()` function, which is here: http://www.opensource.apple.com/source/Libc/Libc-498.1.7/stdlib/FreeBSD/realpath.c
+
+Notice that the BSD version does not call down into the filesystem drivers to verify the name of each path component. It simply resolves `.`, `..`, and symlinks. 
+
+So, using @rentzsh's "mach_override" library (https://github.com/rentzsch/mach_override), we FORCED the FSEvents framework to use the old BSD version of the `realpath()` function rather than Apple's current implementation. **This solved the problem**, proving that it is indeed a failure in `realpath()` that causes this.
+
+
+## The Workaround
+@andreyvit has streamlined this override and made a simple, one-file fix available here: https://github.com/andreyvit/FSEventsFix
+
+This workaround takes Apple's current implementation of `realpath()`, but skips the part where it consults the low-level filesystem drivers to verify each path component name. It then uses Facebook's Fishhook project (https://github.com/facebook/fishhook) to force FSEvents to use our modified version of `realpath()` instead of the one that ships as part of OS X. 
+
+
+
