@@ -13,7 +13,7 @@ However, in May 2015, we discovered that the root cause of the problem is NOT FS
 
 FSEvents is case-sensitive. If you tell it to watch the path `/Users/Folder`, but change a file in the path `/Users/folder`, you will NOT receive a notification about that file-change event because, to FSEvents, these are two separate paths. 
 
-Behind the scenes, the OS X kernel writes file-events to the special output stream at `/Dev/fsevents`. The FSEvents daemon (fseventsd) is responsible for reading this stream of events and notifying listeners about events they care about. The breakdown in FSEvents happens because the kernel writes a path with different capitalization than the FSEvents framework uses.
+Behind the scenes, the OS X kernel writes file-events to the special output stream at `/dev/fsevents`. The FSEvents daemon (fseventsd) is responsible for reading this stream of events and notifying listeners about events they care about. **The breakdown in FSEvents happens because the kernel writes a path with different capitalization than the FSEvents framework uses.**
 
 
 ## The Failure Process
