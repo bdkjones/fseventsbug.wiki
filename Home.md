@@ -52,10 +52,21 @@ So, using @rentzsh's "mach_override" library (https://github.com/rentzsch/mach_o
 
 ***
 
-## The Workaround
-@andreyvit has streamlined this override and made a simple, one-file fix available here: https://github.com/andreyvit/FSEventsFix
+## Apple Verifies This Is A Bug
 
-This workaround takes Apple's current implementation of `realpath()`, but skips the part where it consults the low-level filesystem drivers to verify each path component name. It then uses Facebook's Fishhook project (https://github.com/facebook/fishhook) to force FSEvents to use our modified version of `realpath()` instead of the one that ships as part of OS X. 
+After explaining this situation to a Developer Technical Support Engineer named Kevin Elliott at Apple, he sent me the following reply. This sheds more light on exactly where the problem lies, which is at a very low-level interface to the file system:
 
+![](http://incident57.com/fseventsbug/fsbug2.png)
+
+
+
+***
+
+## A Current Workaround
+@andreyvit has created a simple, one-file fix available here: https://github.com/andreyvit/FSEventsFix
+
+This workaround takes Apple's current implementation of `realpath()`, but skips the part where it consults the low-level filesystem drivers to verify each path component name. It then uses Facebook's Fishhook project (https://github.com/facebook/fishhook) to force FSEvents to use our modified version of `realpath()` instead of the one that ships as part of OS X.
+
+This will fix the problem until Apple updates OS X.
 
 
