@@ -38,7 +38,7 @@ This is an **actual** example. Here, the "broken" folder is `com.apple.CloudDocs
 
 ![](http://incident57.com/fseventsbug/fsbug1.png)
 
-Note: in the image above, the last line of console output is obtained by calling `FSEventStreamCopyPathsBeingWatched()` on the stream. The paths reported below the line of asterisks are coming directly from the FSEvents framework.
+Note: in the image above, the last line of Xcode console output is obtained by calling `FSEventStreamCopyPathsBeingWatched()` on the stream. The paths reported below the dashed line are coming directly from the FSEvents framework.
 
 ***
 
