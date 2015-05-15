@@ -89,7 +89,7 @@ This workaround takes Apple's current implementation of `realpath()`, but skips 
 
 This will fix the problem until Apple updates OS X.
 
-**
+***
 
 ## Credits
 
