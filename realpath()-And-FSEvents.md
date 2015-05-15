@@ -56,13 +56,15 @@ So, using @rentzsch's "mach_override" library (https://github.com/rentzsch/mach_
 
 ## Apple Verifies This Is A Bug
 
-After explaining this situation to a Developer Technical Support Engineer named Kevin Elliott at Apple, he verified that this a filesystem-corruption bug and gave me additional information. 
+After explaining this situation to a Developer Technical Support Engineer named Kevin Elliott at Apple, he verified that this a filesystem-corruption bug and gave me additional information. Although he can't be sure, he speculates that the cause of this behavior is the following:
 
 Behind the scenes, the HFS+ format stores the names of files and folders in two different structures: `HFSPlusCatalogThread` and `HFSPlusCatalogKey` and some sequence of unknown events caused the letter-casing for these broken folders to differ between these two storage structures—one has `/folder` and the other has `/Folder`. 
 
 All of Apple's higher-level APIs go through a shared lower-level API layer that accesses one of these storage structures. `realpath()`, on the other hand, accesses the other through the `vnop_getattrlist` call, which physically locks that catalog file and reads the folder name directly from disk. 
 
-This explains why `realpath()` returns one case but all other APIs (and the kernel itself) return a different case. 
+This explains why `realpath()` returns one case but all other APIs (and the kernel itself) return a different case.
+
+Kevin also explained that while he has notified the HFS+ team of this issue, any changes to the filesystem are considered 'high-risk' updates, which usually must wait for a major release of OS X, rather than minor update. 
 ***
 
 ## Tools To Diagnose & Debug This Problem
