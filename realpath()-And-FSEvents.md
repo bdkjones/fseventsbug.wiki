@@ -87,12 +87,33 @@ Replace "bdkjones" with the name of your home folder.
 
 ***
 
-## A Current Workaround
+## An Apple-Approved Workaround
+
+Using the low-level `rename()` function, change the name of the broken folder to anything else, such as `folder-broken` and then use the same function to change it back to the original name. To determine the original name with the correct letter-casing, use the high-level APIs such as NSFileManager or NSURL, which go a different route than `realpath()` to retrieve file information off disk.
+
+**Note:** You must rename the *exact* broken folder. In other words, renaming a subfolder of a broken folder will not fix the problem. Example:
+
+    Path 1: /Users/john/Documents/project/subfolder
+    Path 2: /Users/john/documents/project/subfolder
+
+In this case, you must rename `Documents`. If the broken folder is one that would require privilege-escalation to rename (such as `/Users`), Apple recommends presenting a message to the user with instructions to do that in the Terminal. 
+
+Note: You *must* rename the broken folder to a temporary name and back. Although `rename()` will allow you to specify the same path for the `to` and `from` parameters and return a "success" result when called this way, no rename operation actually hits the disk and so the filesystem objects are not modified.
+
+## Another, More Risky Workaround
 @andreyvit has created a simple, one-file fix available here: https://github.com/andreyvit/FSEventsFix
 
 This workaround takes Apple's current implementation of `realpath()`, but skips the part where it consults the low-level filesystem drivers to verify each path component name. It then uses Facebook's Fishhook project (https://github.com/facebook/fishhook) to force FSEvents to use our modified version of `realpath()` instead of the one that ships as part of OS X.
 
-This will fix the problem until Apple updates OS X.
+Kevin, the Apple Engineer, has strongly warned us that he does not recommend replacing `realpath()` with our own implementation. Among the reasons why:
+
+1. It is not possible to replace the function for **just** FSEvents. If we swap it, it's swapped for **every** system framework. While FSEvents may work correctly, there's no telling what other frameworks may do.
+
+2. Apple's implementation was designed to handle non-ASCII characters in file/folder names, which may be one of the reasons the function calls down to the filesystem to verify exact names.
+
+3. HFS+, unlike other filesystems, supports hard links to directories. 
+
+In short, there is likely a very good reason Apple's current `realpath()` implementation calls down to the filesystem and it is not safe to assume we can skip that. There are likely many edge cases where a replacement `realpath()` would break down.
 
 ***
 
