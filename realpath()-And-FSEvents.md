@@ -103,6 +103,8 @@ Note: You *must* rename the broken folder to a temporary name and back. Although
 #### Determining Which Folders Are Broken
 To do this, first retrieve the path of a folder using NSURL's `-initWithFilePath:` method. This method should always supply the "correct" letter-casing. Next, call `realpath()` on the path you got from NSURL. Split each path into an array of path components separated by `/`. Then, walk through each component and perform a case-sensitive compare between the component as specified by NSURL and as specified by `realpath()`. If a component differs, that's a broken folder you must rename.
 
+***
+
 ## Another, More Risky Workaround
 @andreyvit has created a simple, one-file fix available here: https://github.com/andreyvit/FSEventsFix
 
