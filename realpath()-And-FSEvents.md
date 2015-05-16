@@ -64,7 +64,7 @@ All of Apple's higher-level APIs go through a shared lower-level API layer that 
 
 This explains why `realpath()` returns one case but all other APIs (and the kernel itself) return a different case.
 
-Kevin also explained that while he has notified the HFS+ team of this issue, any changes to the filesystem are considered 'high-risk' updates, which usually must wait for a major release of OS X, rather than minor update. 
+Kevin also explained that while he has notified the HFS+ team of this issue, any changes to the filesystem are considered 'high-risk' updates, which usually must wait for a major release of OS X rather than a minor update. 
 ***
 
 ## Tools To Diagnose & Debug This Problem
