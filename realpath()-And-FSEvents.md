@@ -56,15 +56,15 @@ So, using @rentzsch's "mach_override" library (https://github.com/rentzsch/mach_
 
 ## Apple Verifies This Is A Bug
 
-After explaining this situation to a Developer Technical Support Engineer named Kevin Elliott at Apple, he verified that this a filesystem-corruption bug and gave me additional information. Although he can't be sure, he speculates that the cause of this behavior is the following:
+After explaining this situation to a Developer Technical Support Engineer named Kevin Elliott at Apple, he verified that this a filesystem-corruption bug and gave me additional information: 
 
-Behind the scenes, the HFS+ format stores the names of files and folders in two different structures: `HFSPlusCatalogThread` and `HFSPlusCatalogKey` and some sequence of unknown events caused the letter-casing for these broken folders to differ between these two storage structures—one has `/folder` and the other has `/Folder`. 
+#### The Original, Speculated Cause
+The HFS+ format stores the names of files and folders in two different structures: `HFSPlusCatalogThread` and `HFSPlusCatalogKey` and some sequence of unknown events caused the letter-casing for these broken folders to differ between these two storage structures—one has `/folder` and the other has `/Folder`. All of Apple's higher-level APIs go through a shared lower-level API layer that accesses one of these storage structures. `realpath()`, on the other hand, accesses the other through the `vnop_getattrlist` call, which physically locks that catalog file and reads the folder name directly from disk. This explains why `realpath()` returns one case but all other APIs (and the kernel itself) return a different case.
 
-All of Apple's higher-level APIs go through a shared lower-level API layer that accesses one of these storage structures. `realpath()`, on the other hand, accesses the other through the `vnop_getattrlist` call, which physically locks that catalog file and reads the folder name directly from disk. 
+#### The Real Cause
+Kevin filed a Radar on this (as did I) and both Radars were closed as duplicates of a deeper bug that Apple has been aware of for some time. The actual problem is not in HFS, but rather the VFS layer. The basic idea is that a request for a given name value can succeed but return a different value than the original request. In some cases, the VFS layer is caching the original name passed in from user-space rather than using the correct name returned by the filesystem. HFS+ is one place this occurs, but it's a bigger deal in non-ASCII languages in UTF-8, where the filesystem can return a completely different binary representation for some filenames. 
 
-This explains why `realpath()` returns one case but all other APIs (and the kernel itself) return a different case.
-
-Kevin also explained that while he has notified the HFS+ team of this issue, any changes to the filesystem are considered 'high-risk' updates, which usually must wait for a major release of OS X rather than a minor update. 
+There is no word on when this issue might be addressed. This is the first time, however, that anyone has shown that the issue breaks FSEvents. 
 ***
 
 ## Tools To Diagnose & Debug This Problem
