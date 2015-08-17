@@ -1,3 +1,7 @@
+## Update: August 2015
+
+This bug is confirmed as fixed in OS 10.11. The details below apply to all versions of OS X from 10.5 to 10.10. (Which, really, when you think about it, is a LONG DAMN TIME to have a fundamental disk-corruption bug outstanding.)
+
 ## Background
 
 FSEvents is an Apple API that notifies apps when files change in specific folders. Back in 2011, we began receiving reports from users that our apps were not responding to file-changes in certain folders.
